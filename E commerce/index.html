@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ShopZone - Online Store</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-logo"><i class="fas fa-store"></i> ShopZone</div>
+  <div class="nav-search">
+    <input type="text" id="searchInput" placeholder="Search products, brands..."/>
+    <button onclick="handleSearch()"><i class="fas fa-search"></i></button>
+  </div>
+  <div class="nav-actions">
+    <button class="nav-btn" onclick="showPage('home')"><i class="fas fa-home"></i> Home</button>
+    <button class="nav-btn cart-btn" onclick="showPage('cart')">
+      <i class="fas fa-shopping-cart"></i> Cart
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+  <button class="hamburger" onclick="toggleMenu()"><i class="fas fa-bars"></i></button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <button onclick="showPage('home');toggleMenu()"><i class="fas fa-home"></i> Home</button>
+  <button onclick="showPage('cart');toggleMenu()"><i class="fas fa-shopping-cart"></i> Cart</button>
+</div>
+
+<!-- HOME PAGE -->
+<div id="homePage" class="page active">
+
+  <!-- Banner -->
+  <section class="banner">
+    <div class="banner-content">
+      <p class="banner-tag">New Arrivals 2026</p>
+      <h1>Shop <span>Everything</span><br/>You Love</h1>
+      <p>50+ products across Men, Women, Electronics, Kitchen & Jewellery — all in one place.</p>
+      <div class="banner-btns">
+        <button class="btn-primary" onclick="scrollToProducts()">Shop Now <i class="fas fa-arrow-right"></i></button>
+        <button class="btn-outline" onclick="showPage('cart')"><i class="fas fa-shopping-cart"></i> View Cart</button>
+      </div>
+    </div>
+    <div class="banner-image">
+      <img src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=700&q=80" alt="Shopping"/>
+    </div>
+  </section>
+
+  <!-- Stats Bar -->
+  <div class="stats-bar">
+    <div class="stat-item"><i class="fas fa-truck"></i><strong>Free Shipping</strong><span>Orders over $100</span></div>
+    <div class="stat-item"><i class="fas fa-undo"></i><strong>Easy Returns</strong><span>30-day policy</span></div>
+    <div class="stat-item"><i class="fas fa-shield-alt"></i><strong>Secure Pay</strong><span>100% protected</span></div>
+    <div class="stat-item"><i class="fas fa-headset"></i><strong>24/7 Support</strong><span>Always here</span></div>
+    <div class="stat-item"><i class="fas fa-tags"></i><strong>Best Prices</strong><span>Guaranteed</span></div>
+  </div>
+
+  <!-- Category Filter -->
+  <section class="categories" id="productsSection">
+    <div class="section-header">
+      <h2><i class="fas fa-th-large" style="color:var(--primary)"></i> Browse Products</h2>
+    </div>
+    <div class="category-btns">
+      <button class="cat-btn active" onclick="filterCategory('all',this)"><i class="fas fa-th"></i><span>All</span></button>
+      <button class="cat-btn" onclick="filterCategory('men',this)"><i class="fas fa-male"></i><span>Men</span></button>
+      <button class="cat-btn" onclick="filterCategory('women',this)"><i class="fas fa-female"></i><span>Women</span></button>
+      <button class="cat-btn" onclick="filterCategory('electronics',this)"><i class="fas fa-microchip"></i><span>Electronics</span></button>
+      <button class="cat-btn" onclick="filterCategory('kitchen',this)"><i class="fas fa-utensils"></i><span>Kitchen</span></button>
+      <button class="cat-btn" onclick="filterCategory('jewellery',this)"><i class="fas fa-gem"></i><span>Jewellery</span></button>
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section class="products-section">
+    <div class="products-count" id="productsCount"></div>
+    <div class="products-grid" id="productsGrid"></div>
+  </section>
+</div>
+
+<!-- PRODUCT DETAIL PAGE -->
+<div id="productPage" class="page">
+  <div class="pd-container">
+
+    <!-- Breadcrumb -->
+    <div class="pd-breadcrumb" id="pdBreadcrumb"></div>
+
+    <!-- Main Detail -->
+    <div class="pd-main">
+      <!-- Image Gallery -->
+      <div class="pd-gallery">
+        <div class="pd-main-img-wrap">
+          <img id="pdMainImg" src="" alt=""/>
+          <span class="pd-badge-big" id="pdBadge"></span>
+        </div>
+        <div class="pd-thumbs" id="pdThumbs"></div>
+      </div>
+
+      <!-- Info Panel -->
+      <div class="pd-info">
+        <div class="pd-cat" id="pdCat"></div>
+        <h1 class="pd-name" id="pdName"></h1>
+        <div class="pd-rating-row" id="pdRating"></div>
+
+        <div class="pd-price-row">
+          <span class="pd-price" id="pdPrice"></span>
+          <span class="pd-old-price" id="pdOldPrice"></span>
+          <span class="pd-discount" id="pdDiscount"></span>
+        </div>
+
+        <div class="pd-desc" id="pdDesc"></div>
+
+        <!-- Features -->
+        <ul class="pd-features">
+          <li><i class="fas fa-check-circle"></i> Free delivery on orders over $100</li>
+          <li><i class="fas fa-check-circle"></i> 30-day hassle-free returns</li>
+          <li><i class="fas fa-check-circle"></i> 1-year warranty included</li>
+          <li><i class="fas fa-check-circle"></i> Secure checkout guaranteed</li>
+        </ul>
+
+        <!-- Qty + Actions -->
+        <div class="pd-qty-row">
+          <div class="pd-qty-ctrl">
+            <button onclick="pdChangeQty(-1)">−</button>
+            <span id="pdQty">1</span>
+            <button onclick="pdChangeQty(1)">+</button>
+          </div>
+          <button class="btn-primary pd-cart-btn" id="pdCartBtn" onclick="pdAddToCart()">
+            <i class="fas fa-cart-plus"></i> Add to Cart
+          </button>
+          <button class="pd-wish-btn" id="pdWishBtn" onclick="pdToggleWish()" title="Wishlist">
+            <i class="far fa-heart"></i>
+          </button>
+        </div>
+
+        <!-- Share -->
+        <div class="pd-share">
+          <span>Share:</span>
+          <a href="#" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" title="Twitter"><i class="fab fa-twitter"></i></a>
+          <a href="#" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+          <a href="#" title="Pinterest"><i class="fab fa-pinterest-p"></i></a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Related Products -->
+    <div class="pd-related">
+      <div class="section-header">
+        <h2><i class="fas fa-th-large" style="color:var(--primary)"></i> Related Products</h2>
+      </div>
+      <div class="products-grid" id="relatedGrid"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CART PAGE -->
+<div id="cartPage" class="page">
+  <div class="cart-container">
+    <h2 class="page-title"><i class="fas fa-shopping-cart" style="color:var(--primary)"></i> Your Cart</h2>
+    <div class="cart-layout">
+      <div id="cartItems"></div>
+      <div id="cartSummary"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT PAGE -->
+<div id="checkoutPage" class="page">
+  <div class="checkout-container">
+    <h2 class="page-title"><i class="fas fa-credit-card" style="color:var(--primary)"></i> Checkout</h2>
+    <div class="checkout-card">
+      <div class="order-mini" id="orderMini"></div>
+      <form id="checkoutForm" onsubmit="placeOrder(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label><i class="fas fa-user"></i> Full Name</label>
+            <input type="text" id="fname" placeholder="John Doe"/>
+            <span class="err" id="fnameErr"></span>
+          </div>
+          <div class="form-group">
+            <label><i class="fas fa-phone"></i> Phone</label>
+            <input type="tel" id="fphone" placeholder="+1 234 567 8900"/>
+            <span class="err" id="fphoneErr"></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-envelope"></i> Email</label>
+          <input type="email" id="femail" placeholder="john@example.com"/>
+          <span class="err" id="femailErr"></span>
+        </div>
+        <div class="form-group">
+          <label><i class="fas fa-map-marker-alt"></i> Address</label>
+          <textarea id="faddress" placeholder="123 Main St, City, Country, ZIP"></textarea>
+          <span class="err" id="faddressErr"></span>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" onclick="showPage('cart')"><i class="fas fa-arrow-left"></i> Back</button>
+          <button type="submit" class="btn-primary"><i class="fas fa-check"></i> Place Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS PAGE -->
+<div id="successPage" class="page">
+  <div class="success-container">
+    <i class="fas fa-check-circle success-icon"></i>
+    <h2>Order Placed!</h2>
+    <p>Thank you for shopping with ShopZone.<br/>Your order is confirmed and on its way.</p>
+    <div class="success-order-id" id="successOrderId"></div>
+    <button class="btn-primary" onclick="showPage('home')"><i class="fas fa-store"></i> Continue Shopping</button>
+  </div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-img-side" id="modalImgSide">
+      <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-info" id="modalInfo"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast" style="display:none"></div>
+
+<footer class="footer">
+
+  <!-- Newsletter -->
+  <div class="footer-newsletter">
+    <div class="newsletter-inner">
+      <div class="newsletter-text">
+        <h3><i class="fas fa-envelope-open-text"></i> Subscribe to our Newsletter</h3>
+        <p>Get the latest deals, new arrivals and exclusive offers straight to your inbox.</p>
+      </div>
+      <form class="newsletter-form" onsubmit="subscribeNewsletter(event)">
+        <input type="email" id="newsletterEmail" placeholder="Enter your email address"/>
+        <button type="submit"><i class="fas fa-paper-plane"></i> Subscribe</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Footer Grid -->
+  <div class="footer-main">
+
+    <!-- Brand -->
+    <div class="footer-col footer-brand">
+      <div class="footer-logo"><i class="fas fa-store"></i> ShopZone</div>
+      <p>Your one-stop destination for fashion, electronics, kitchen essentials and fine jewellery. Quality products, unbeatable prices.</p>
+      <div class="footer-socials">
+        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+        <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+        <a href="#" aria-label="Pinterest"><i class="fab fa-pinterest-p"></i></a>
+      </div>
+    </div>
+
+    <!-- Shop Links -->
+    <div class="footer-col">
+      <h4><i class="fas fa-store"></i> Shop</h4>
+      <ul>
+        <li><a href="#" onclick="filterCategory('men', document.querySelector('.cat-btn:nth-child(2)')); showPage('home'); scrollToProducts()"><i class="fas fa-male"></i> Men</a></li>
+        <li><a href="#" onclick="filterCategory('women', document.querySelector('.cat-btn:nth-child(3)')); showPage('home'); scrollToProducts()"><i class="fas fa-female"></i> Women</a></li>
+        <li><a href="#" onclick="filterCategory('electronics', document.querySelector('.cat-btn:nth-child(4)')); showPage('home'); scrollToProducts()"><i class="fas fa-microchip"></i> Electronics</a></li>
+        <li><a href="#" onclick="filterCategory('kitchen', document.querySelector('.cat-btn:nth-child(5)')); showPage('home'); scrollToProducts()"><i class="fas fa-utensils"></i> Kitchen</a></li>
+        <li><a href="#" onclick="filterCategory('jewellery', document.querySelector('.cat-btn:nth-child(6)')); showPage('home'); scrollToProducts()"><i class="fas fa-gem"></i> Jewellery</a></li>
+        <li><a href="#" onclick="filterCategory('all', document.querySelector('.cat-btn')); showPage('home'); scrollToProducts()"><i class="fas fa-th"></i> All Products</a></li>
+      </ul>
+    </div>
+
+    <!-- Customer Service -->
+    <div class="footer-col">
+      <h4><i class="fas fa-headset"></i> Customer Service</h4>
+      <ul>
+        <li><a href="#"><i class="fas fa-question-circle"></i> Help Center</a></li>
+        <li><a href="#"><i class="fas fa-undo"></i> Returns & Refunds</a></li>
+        <li><a href="#"><i class="fas fa-truck"></i> Shipping Info</a></li>
+        <li><a href="#"><i class="fas fa-box-open"></i> Track Your Order</a></li>
+        <li><a href="#"><i class="fas fa-shield-alt"></i> Buyer Protection</a></li>
+        <li><a href="#" onclick="showPage('cart')"><i class="fas fa-shopping-cart"></i> My Cart</a></li>
+      </ul>
+    </div>
+
+    <!-- Contact -->
+    <div class="footer-col">
+      <h4><i class="fas fa-map-marker-alt"></i> Contact Us</h4>
+      <ul class="footer-contact">
+        <li><i class="fas fa-map-marker-alt"></i><span>123 ShopZone Ave, Commerce City, CA 90210</span></li>
+        <li><i class="fas fa-phone-alt"></i><span>+1 (800) 123-4567</span></li>
+        <li><i class="fas fa-envelope"></i><span>support@shopzone.com</span></li>
+        <li><i class="fas fa-clock"></i><span>Mon – Sat: 9am – 6pm EST</span></li>
+      </ul>
+      <div class="footer-app">
+        <p>Download our app:</p>
+        <div class="app-badges">
+          <a href="#" class="app-badge"><i class="fab fa-apple"></i> App Store</a>
+          <a href="#" class="app-badge"><i class="fab fa-google-play"></i> Google Play</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Payment & Bottom Bar -->
+  <div class="footer-bottom">
+    <div class="footer-payments">
+      <span>We accept:</span>
+      <i class="fab fa-cc-visa" title="Visa"></i>
+      <i class="fab fa-cc-mastercard" title="Mastercard"></i>
+      <i class="fab fa-cc-paypal" title="PayPal"></i>
+      <i class="fab fa-cc-amex" title="Amex"></i>
+      <i class="fab fa-cc-apple-pay" title="Apple Pay"></i>
+      <i class="fab fa-google-pay" title="Google Pay"></i>
+    </div>
+    <div class="footer-legal">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Cookie Policy</a>
+    </div>
+    <p class="footer-copy">&copy; 2026 <span>ShopZone</span>. All rights reserved. Made with <i class="fas fa-heart" style="color:var(--accent)"></i></p>
+  </div>
+
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
